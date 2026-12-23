@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191920">
+  <meta name="description" content="Design comic sound effects, mix 16 styles, test the pop and export transparent PNGs, vector SVGs and 4 × 4 sprite atlases.">
+
+  <title>Shamble Frontlines · Comic Word Studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="icon" href="badge.svg">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="badge.svg" alt=""><div><small>SHAMBLE FRONTLINES</small><h1>Comic Word Studio</h1></div></div>
+  <div class="actions">
+    <button id="undo" data-icon="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+    <button id="redo" data-icon="redo" title="Redo (Ctrl+Y)" aria-label="Redo"></button>
+    <i class="divide"></i>
+    <button id="load" data-icon="folder" title="Load preset JSON"><span>Load</span></button>
+    <input id="loadFile" type="file" accept=".json,application/json" hidden>
+    <button id="save" data-icon="save" title="Save preset JSON"><span>Save preset</span></button>
+    <button class="yellow" id="export" data-icon="down">Export word</button>
+  </div>
+</header>
+<main>
+  <section class="library">
+    <div class="sidehead"><h2>Presets</h2><button id="dice" class="outline" data-icon="dice" title="Remix colours, lettering and backing">Randomize</button></div>
+    <div class="scroll"><div id="presets"></div>
+    </div>
+  </section>
+  <section class="desk">
+    <div class="bar"><div id="backgrounds" role="group" aria-label="Preview background"></div>
+      <button id="expand" data-icon="expand" title="Full screen preview" aria-label="Full screen preview"></button>
+    </div>
+    <div id="stage" data-bg="Pop">
+      <canvas id="canvas" width="1920" height="1080" aria-label="Live comic word preview"></canvas>
+      <span class="mark tl"></span><span class="mark tr"></span><span class="mark bl"></span><span class="mark br"></span>
+      <div id="nativeControls" hidden><button id="fit">Fit</button><button id="native">1:1</button></div>
+      <div id="problem" role="alert" hidden></div>
+    </div>
+    <div class="transport">
+      <button id="play" class="dark" data-icon="play" title="Play the pop on an illustrated street">Test pop</button>
+      <input id="time" type="range" min="0" max="156" value="84" aria-label="Impact time in ticks">
+      <span id="clock">0.280 s</span>
+      <button id="slow" title="Playback speed">1×</button>
+      <select id="tier" aria-label="Visible width" title="Visible width in the street preview"><option value="240">240 cm</option><option value="180">180 cm</option><option value="110">110 cm</option></select>
+    </div>
+    <div class="composer">
+      <div class="caption"><label for="word">Sound word</label><span id="activeName"></span><label class="lock" title="Keep this text when you select a different preset"><input id="keep" type="checkbox"> Keep word</label></div>
+      <div class="typebar"><input id="word" maxlength="40" spellcheck="false" autocomplete="off" placeholder="Type a word…" value="BANG!!"><button id="add" data-icon="plus" class="yellow">Add to atlas</button></div>
+      <div id="chips"></div>
+    </div>
+  </section>
+  <section class="inspector">
+    <div class="sidehead"><h2>Layers</h2><button id="reset" data-icon="reset" title="Restore this style’s defaults">Reset</button></div>
+    <div class="scroll" id="layers"></div>
+    <div class="safety">
+      <label class="switch"><span data-icon="shield">UE Niagara safe mode</span><input id="safe" type="checkbox" role="switch"></label>
+      <p id="advice"></p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="tray-label"><h2>Atlas <span>4×4</span></h2><p id="count"></p></div>
+  <div id="tray" class="cells"></div>
+  <button id="openAtlas" class="outline" data-icon="grid">Atlas builder</button>
+</footer>
+<dialog id="wordsDialog">
+  <div class="dialogHead"><h2>Quick words</h2><button data-close data-icon="close" aria-label="Close"></button></div>
+  <div id="allWords"></div>
+</dialog>
+<dialog id="atlasDialog">
+  <div class="dialogHead"><h2>Atlas builder</h2><button data-close data-icon="close" aria-label="Close"></button></div>
+  <div class="atlasContent">
+    <div>
+      <div id="grid" class="cells"></div>
+      <p>Click a cell to select it. Drag between cells to swap their contents.</p>
+    </div>
+    <div class="atlasPanel">
+      <h3 id="slotTitle"></h3>
+      <div class="row"><button id="useSlot" class="outline">Edit word</button><button id="putSlot" class="outline">Use current</button><button id="clearSlot" data-icon="trash" aria-label="Clear selected cell" title="Clear selected cell"></button></div>
+      <div class="row"><button id="leftSlot" data-icon="left">Move left</button><button id="rightSlot" data-icon="right">Move right</button></div>
+      <hr>
+      <label for="batch">Fill all 16 cells</label>
+      <div class="row"><select id="batch"><option value="Collection">Studio collection</option><option>Soviets</option><option>Allies</option><option>Empire</option></select><button id="fillPack" class="dark">Fill pack</button></div>
+      <div class="row"><button id="clearAll">Clear atlas</button><button id="revert">Undo atlas edit</button></div>
+      <hr>
+      <label for="packName">Pack name</label>
+      <input id="packName" maxlength="48" value="Shamble">
+      <label for="atlasSize">Texture resolution</label>
+      <select id="atlasSize"><option value="2048">2048 × 2048 · 512 px cells</option><option value="4096">4096 × 4096 · 1024 px cells</option></select>
+      <button class="yellow" data-icon="check" id="bake">Check &amp; export atlas</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="exportDialog">
+  <div class="dialogHead"><h2 id="exportTitle">Export word</h2><button data-close data-icon="close" aria-label="Close"></button></div>
+  <div class="exportContent">
+    <div>
+      <div class="checkPreview"><canvas id="inspectCanvas" width="512" height="512"></canvas></div>
+      <div class="row"><label for="mip">Mip</label><input id="mip" type="range" min="0" max="5" value="0"><output id="level">0</output><label class="inline"><input id="clip" type="checkbox" checked> Clip 0.5</label></div>
+    </div>
+    <div class="exportPanel">
+      <label id="sizeField">Resolution<select id="pngSize"><option value="512">512 × 512 px</option><option value="1024">1024 × 1024 px</option></select></label>
+      <p id="checkStatus" role="status"></p><div id="metric"></div>
+      <button id="png" class="yellow" data-icon="down">Download PNG</button>
+      <button id="svg" class="outline" data-icon="down">Vector SVG</button>
+      <button id="manifest" class="outline" data-icon="down">Words_Manifest.json</button>
+      <button id="report" class="outline" data-icon="down">Mip report</button>
+      <p>Preview backgrounds stay out of exports. RGB fills transparent gutters and letter counters.</p>
+    </div>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="js/fonts.js"></script>
+<script src="js/presets.js"></script><script src="js/art.js"></script><script src="js/export.js"></script>
+<script src="js/street.js"></script><script src="js/stage.js"></script><script src="js/app.js"></script>
+</body>
+</html>
