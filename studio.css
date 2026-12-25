@@ -51,12 +51,13 @@ main{display:grid;grid-template-columns:clamp(245px,20.3vw,350px) minmax(0,1fr) 
 .sidehead button{font-size:12px;gap:6px}
 .sidehead svg{width:16px}
 #collectionFilter{display:flex;gap:3px;margin:0 15px 12px;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--mat)}
-#collectionFilter button{flex:1 auto;gap:5px;font-size:12px;min-height:29px;padding:5px 6px}
+#collectionFilter button{flex:1 auto;gap:4px;font-size:12px;min-height:29px;padding:5px 4px;white-space:nowrap}
 #collectionFilter span{color:var(--quiet);font:600 11px/1.35 Consolas,monospace}
 #collectionFilter button[aria-pressed=true]{color:var(--paper);background:var(--ink)}
 #collectionFilter button[aria-pressed=true] span{color:var(--yellow)}
-#collectionFilter button[data-filter=New] span{background:var(--yellow);padding:1px 5px;color:var(--ink);border-radius:4px}
-@media(max-width:1210px){#collectionFilter{margin:0 11px 9px}#collectionFilter button{padding-inline:3px;gap:4px}}
+#collectionFilter button[data-filter="3D"] span{background:var(--yellow);padding:1px 5px;color:var(--ink);border-radius:4px}
+@media(min-width:981px) and (max-width:1399px){#collectionFilter{margin:0 10px 9px;gap:1px}#collectionFilter button{padding-inline:2px;gap:3px;font-size:11.5px}}
+@media(min-width:981px) and (max-width:1260px){#collectionFilter [data-filter="Original"] span{display:none}}
 @media(max-width:980px){#collectionFilter{max-width:380px;margin-bottom:6px;margin-top:1px}}
 #presets{padding:3px 15px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #presets button{display:block;position:relative;padding:0;overflow:hidden;border:1px solid #bab7ae;border-radius:7px;background:#fffef9}

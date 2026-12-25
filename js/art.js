@@ -140,15 +140,22 @@
   function inkFlash(c,rx,ry){
     const R=rng(c.burstSeed), N=c.spikes, k=c.jag/100;
     const rx0=rx*c.burstWidth/100;
+    const cloud=c.burst==='Cloud',orbit=c.burst==='Orbit';
     const tips=Array.from({length:N},(_,i)=>{
       const a=tau*(i+k*(R()-.5)*.51)/N;
-      const len=1.07+k*(R()-.38)*.43;
+      const len=cloud?.92+k*(R()-.46)*.22:1.07+k*(R()-.38)*.43;
       return [cos(a)*len,sin(a)*len];
     });
     const map=([x,y])=>[x*rx0,y*ry];
     let d='M'+pts([map(tips[0])]);
     tips.forEach(([x,y],i)=>{
       const next=tips[(i+1)%N],a=Math.atan2(y+next[1],x+next[0]);
+      if(cloud){
+        const radius=1.1+2.7/N+k*(R()-.46)*.29,span=3.45/N;
+        const handle=t=>map([cos(a+t)*radius,sin(a+t)*radius]);
+        d+='C'+pts([handle(-span),handle(span),map(next)]);
+        return;
+      }
       const neck=.67-.18*k+R()*.115;
       const ctrl=map([cos(a)*neck,sin(a)*neck]);
       // Two handles keep the ink taut near each tip and softly cupped in the valley.
@@ -156,6 +163,10 @@
       d+='C'+pts([bend([x,y]),bend(next),map(next)]);
     });
     d+='Z';
+    if(orbit){
+      const w=n(rx0),h=n(ry*.98);
+      d=`M-${w} 0A${w} ${h} 0 1 1 ${w} 0A${w} ${h} 0 1 1 -${w} 0Z`;
+    }
     const sw=6, q=c.burstSpacing;
     let out=path(d,c.burstColor);
     if(c.burstCore)out+=path(d,c.coreColor,'none',0,'transform="scale(.77)"');
@@ -165,6 +176,10 @@
       out+=path(d,'url(#screen)');
     }
     out+=path(d,'none',c.border,sw,'stroke-linejoin="miter" stroke-miterlimit="6"');
+    if(orbit){
+      const ring=`<ellipse rx="${n(rx0*1.35)}" ry="${n(ry*.86)}" fill="none" transform="rotate(-16)"`;
+      out+=ring+` stroke="${c.border}" stroke-width="26"/>`+ring+` stroke="${c.flairColor}" stroke-width="15"/>`;
+    }
     return `<g transform="rotate(${c.turn}) scale(${c.badgeSize/100})">${out}</g>`;
   }
 
@@ -186,6 +201,52 @@
         line(0,0,66,-5,4.4)+line(16,12,53,11,3.8)+group(102,-3,23,puff?cloud:star(31),1),scale*k);
     }
     let out='';
+    const shine=path('M0 -43Q3 -6 30 0Q3 4 0 43Q-3 5 -30 0Q-3 -5 0 -43Z','#ffffff',ink,4);
+    const fleck=(X,Y,S,a=0)=>group(X,Y,a,shine,k*S);
+    if(mode==='Voltage'){
+      const flash=poly([[36,25],[-102,-53],[-54,-70],[-162,-190],[32,-67],[-15,-47],[72,4]],accent,ink,7)
+        +poly([[-138,-169],[19,-67],[-13,-66]],'#fffde1')+poly([[-90,-52],[-51,-66],[-39,-54],[-76,-48]],'#ff970f');
+      const spark=poly([[0,0],[-46,-9],[-28,-22],[-71,-75],[1,-28],[-12,-14],[17,0]],accent,ink,5);
+      for(const s of [-1,1]){
+        out+=group(s*x*.48,s*y*.6,s>0?180:0,flash)+group(s*x*1.01,s*y*.64,s>0?163:-17,spark,k*.87);
+      }
+      out+=fleck(x*1.01,-y*1.49,.89)+fleck(-x*.95,y*1.47,.85)+fleck(x*1.14,-y*1.15,.5);
+    }
+    if(mode==='Bubbles'){
+      const bubble=`<circle r="35" fill="${accent}" stroke="${ink}" stroke-width="5"/>`+
+        path('M-25 2Q-22 -24 3 -26','none','white',8)+path('M3 26Q25 23 25 -4Q17 13 3 26Z',c.shadow)+
+        '<circle cx="15" cy="-19" r="4" fill="white"/>';
+      for(const [a,b,size] of [[-1.18,-1.53,.99],[-1.29,-.89,.47],[.97,-1.62,.61],[1.18,1.24,.82],[.99,1.59,.39],[-.91,1.44,.56]])
+        out+=group(x*a,y*b,0,bubble,k*size);
+      out+=fleck(-x*.84,-y*1.99,.88,12)+fleck(x*1.21,-y*1.02,.7)+fleck(-x*1.17,y*1.08,.86);
+    }
+    if(mode==='Embers'){
+      const flame=path('M-46 6Q-75 -43 -21 -86L-26 -45Q-3 -47 -10 -140Q52 -79 24 -41L58 -74Q59 -11 31 16Z',c.coreColor,ink,6)
+        +path('M-30 3Q-38 -24 -20 -34L-14 -17Q10 -23 10 -77Q28 -39 13 -15L36 -28L18 10Z',accent);
+      for(const s of [-1,1]){
+        out+=group(x*s*.74,-y*.77,s*41,flame,k*1.15)+group(x*s*.84,y*1.18,s*138,flame,k*.97);
+        for(const [a,b,r] of [[1.16,-1.25,1],[.47,-1.91,.73],[1.15,.52,.78],[.7,1.88,.84]])
+          out+=group(s*x*a,y*b,s*(b<0?34:138),poly([[-14,0],[7,-37],[15,5],[-5,21]],accent,ink,5),k*r);
+      }
+    }
+    if(mode==='Comets'){
+      const comet=poly([[-196,10],[-18,-20],[0,16]],accent,ink,5)+
+        poly([[-113,36],[-22,15],[-15,26]],c.top,ink,4)+group(0,0,9,star(39),1);
+      if(c.burst==='Orbit'){
+        const w=rx*c.burstWidth/100*1.35,h=ry*.86,theta=rad(-48);
+        const tx=w*cos(theta),ty=h*sin(theta),a=n(Math.atan2(h*cos(theta),-w*sin(theta))*180/Math.PI);
+        const stars=group(tx,ty,a,star(39))+group(-tx,-ty,a+180,star(32));
+        out+=group(0,0,c.turn-16,stars,c.badgeSize/100);
+      }else out+=group(x*.81,-y*1.74,2,comet)+group(-x*.87,y*1.61,181,comet,k*.79);
+      out+=fleck(-x*.96,-y*1.84,.94)+fleck(x*1.23,y*.97,1.08)+fleck(x*.99,y*1.43,.64);
+    }
+    if(mode==='Diamonds'){
+      const gem=poly([[-26,0],[6,-46],[32,-9],[13,38]],accent,ink,6)
+        +poly([[-22,0],[6,-40],[0,-6]],'white')+poly([[0,-6],[28,-9],[12,32]],c.mid)+poly([[0,-6],[5,-40],[28,-10]],c.top);
+      for(const [a,b,r,rot] of [[-1.06,-1.68,1,-29],[-1.04,-.87,.55,-55],[.5,-1.93,.7,22],[1.02,1.99,.89,122],[.78,1.72,.52,109],[-.51,1.93,.66,177]])
+        out+=group(x*a,y*b,rot,gem,k*r);
+      out+=fleck(x*1.01,-y*1.54,1.11,6)+fleck(-x*1.11,y*1.39,.92)+fleck(-x*.49,-y*2.03,.71);
+    }
     if(c.bolts){
       const shape=[[8,20],[-110,-76],[-62,-80],[-172,-192],[20,-59],[-33,-55],[59,18]];
       for(const sign of [-1,1]){
@@ -232,7 +293,7 @@
   }
   function backing(c,rx,ry){
     if(c.burst==='None')return '';
-    if(c.burst==='Ink flash')return inkFlash(c,rx,ry);
+    if(['Ink flash','Cloud','Orbit'].includes(c.burst))return inkFlash(c,rx,ry);
     const r=rng(c.burstSeed),classic=c.burst==='Classic flash',fire=c.burst==='Fire';
     const tips=[],bends=[], k=c.badgeSize/100;
     for(let i=0;i<c.spikes;i++){
@@ -301,9 +362,30 @@
     const b=c.ink,d=c.depth, rim=c.rim==='Outside'?c.rimWidth:0, edge=c.stroke+rim;
     const bevel=(id,color,width,X,Y)=>use(id,color,color,2*width,X,Y);
     if(d!=='None'&&d!=='Offset ink'){
-      const steps=d==='Swept block'||d==='Cut bevel'?max(1,Math.ceil(Math.hypot(c.dx,c.dy)/1.9)):1;
+      const steps=['Swept block','Cut bevel','Layered 3D'].includes(d)?max(1,Math.ceil(Math.hypot(c.dx,c.dy)/1.9)):1;
       const ex=(color,width,i)=>bevel('face',color,width,c.dx*i/steps,c.dy*i/steps);
-      if(d==='Cut bevel'){
+      if(d==='Layered 3D'){
+        // Sweep the outline first so internal counters and diagonal corners stay solid.
+        // Sampling the band in depth keeps it parallel to the face in every direction.
+        defs+=gradient('walls',[[0,c.bandColor],[.29,c.shadow],[.5,c.ink],[.7,c.shadow],[.91,c.shadow],[1,c.ink]],
+          'x1=".2" y1="0" x2=".28" y2="1"');
+        if(c.wall==='Polished'){
+          const light=[];
+          for(let j=0;j<5;j++){
+            const start=j/5;
+            light.push([start,c.shadow],[start+.08,c.bandColor],[start+.094,c.edgeTint],
+              [start+.107,c.bandColor],[start+.165,c.shadow],[start+.197,c.ink]);
+          }
+          defs+=gradient('foil',light,'x1="0" y1="0" x2="1" y2=".13"');
+        }
+        for(let i=steps;i>0;i--)behind+=ex(b,edge,i);
+        for(let i=steps;i>0;i--){
+          const t=i/steps,band=c.bandWidth/100;
+          const stripe=c.wall==='Twin stripes'?(t>.43-band/2&&t<=.43)||(t>.84-band/2&&t<=.84):t>.67-band&&t<=.67;
+          const paint=stripe?(c.wall==='Polished'?'url(#foil)':c.bandColor):'url(#walls)';
+          behind+=ex(paint,max(0,edge-5),i);
+        }
+      }else if(d==='Cut bevel'){
         // A two-tone sidewall with a narrow bevel around the leading edge.
         defs+=gradient('walls',[[0,c.mid],[.85,c.shadow],[1,c.ink]]);
         for(let i=steps;i>0;i--)behind+=ex(b,edge,i);
@@ -336,7 +418,32 @@
       defs+=gradient('gold',[[0,'#97602b'],[.18,c.top],[.41,'#ffe178'],[.48,c.mid],[.53,'#fffada'],[.55,'#986022'],[.67,'#b78730'],[.94,c.bottom],[1,'#fff4bf']],'x1="0" x2=".05" y1="0" y2="1"');
       surface+=rect(x,y,w,h,'url(#gold)',c.fill==='Gradient 3'?'':'opacity=".48"');
     }
-    if(c.surface!=='None')surface+=skin(c,row);
+    if(c.surface==='Mirror'){
+      defs+=gradient('mirror',[[0,c.mid],[.13,c.top],[.41,'#ffffff'],[.47,c.bottom],[.48,c.ink],
+        [.54,c.mid],[.77,c.top],[.91,c.bottom],[1,'#ffffff']],'x1=".46" y1="0" x2=".49" y2="1"');
+      surface+=rect(x,y,w,h,'url(#mirror)');
+      for(const {x:a,w:adv} of row.shapes){
+        const z=adv*.16;
+        surface+=poly([[a+47,y],[a+47+z,y],[a-51+z,Y],[a-51,Y]],'#ffffff','none',0,'opacity=".36"');
+        surface+=poly([[a+34,y],[a+38,y],[a-60,Y],[a-64,Y]],'#ffffff','none',0,'opacity=".65"');
+      }
+    }else if(c.surface==='Candy'){
+      // A curved gleam follows each character as the word bends.
+      for(const {x:a,y:b,w:adv} of row.shapes){
+        const half=adv*.5;
+        surface+=path(`M${a-half} ${b-159}h${adv}V${b-40}Q${a} ${b-5} ${a-half} ${b-34}Z`,
+          '#fffefa','none',0,'opacity=".28"');
+        surface+=path(`M${a-half} ${b+55}Q${a} ${b+87} ${a+half} ${b+51}V${b+161}h-${adv}Z`,
+          c.edgeTint,'none',0,'opacity=".18"');
+      }
+    }else if(c.surface==='Sunburst'){
+      const sx=(X+x)/2,sy=Y+15;
+      for(let j=0;j<28;j++){
+        const point=a=>[sx+cos(a)*(w+h),sy-sin(a)*(w+h)];
+        surface+=poly([[sx,sy],point(j*Math.PI/28),point((j+.42)*Math.PI/28)],c.edgeTint,'none',0,'opacity=".32"');
+      }
+      surface+=path(`M${x} ${y+h*.74}Q${(x+X)/2} ${y+h*.45} ${X} ${y+h*.67}V${Y}H${x}Z`,c.bottom,'none',0,'opacity=".46"');
+    }else if(c.surface!=='None')surface+=skin(c,row);
     if(c.dots){
       // A vector screen. Use eight graduated dot sizes to hold small highlights.
       const count=c.dotMode==='Uniform'?1:10, s=c.spacing;
@@ -351,6 +458,16 @@
     if(c.gloss){
       surface+=use('face','none','#fff',14,3,5,'opacity=".68"');
       surface+=poly([[x,y],[X,y],[X,y+.22*h],[x,y+.42*h]],'#fff','none',0,'opacity=".18"');
+    }
+    if(c.finish==='Sculpted'){
+      // Two opposing offsets model the highlight and the unlit lip inside the contour.
+      const cut=(id,dx,dy,color,alpha)=>{
+        defs+=`<mask id="${id}" maskUnits="userSpaceOnUse" x="${x-4}" y="${y-4}" width="${w+8}" height="${h+8}">`+
+          use('face','white')+use('face','black','none',0,dx*c.edgeSize,dy*c.edgeSize)+'</mask>';
+        return use('face',color,'none',0,0,0,`mask="url(#${id})" opacity="${alpha}"`);
+      };
+      surface+=cut('lip',-.8,-1,c.ink,.34)+cut('shine',.7,1,c.edgeTint,.95);
+      surface+=use('face','none',c.edgeTint,3,0,0,'opacity=".73"');
     }
     if(c.finish==='Edge light'){
       // The shifted silhouette leaves a fine ribbon of light inside the letter.

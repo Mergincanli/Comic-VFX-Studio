@@ -5,7 +5,7 @@
   const actionDefaults={
     finish:'None',edgeTint:'#fff5dc',edgeSize:7,burstWidth:96,burstDots:false,burstDotColor:'#07545c',
     burstDotSize:6,burstSpacing:13,burstCore:false,coreColor:'#ffcd22',bolts:false,
-    motion:'None',motionSize:100
+    motion:'None',motionSize:100,bandColor:'#ffb834',bandWidth:18,wall:'Stripe'
   };
   const base={
     ...actionDefaults,
@@ -129,12 +129,60 @@
     burstDots:true,burstDotColor:'#057671',burstDotSize:7,burstSpacing:14,jag:73,turn:6,
     badgeSize:113,motion:'Twinkles',flairColor:'#ffcf23',motionSize:94
   });
+  // Ruby belongs to both collections. Keep the older indices and packs stable.
+  const depthStart=styles.length;
+  const pop={
+    depth:'Layered 3D',finish:'Sculpted',stroke:6,edgeSize:9,edgeTint:'#fffef1',fill:'Gradient 3',
+    burst:'Ink flash',burstWidth:79,burstCore:true,burstDots:true,burstDotSize:5,burstSpacing:13
+  };
+  make('Voltage ZAP!','Voltage','ZAP!','#ffe383',{
+    ...pop,font:'Bungee',width:96,slant:11,warp:'Rising wedge',bend:26,tilt:-11,jitter:5,tracking:6,seed:857,
+    top:'#cbffff',mid:'#22cbff',bottom:'#0067f8',ink:'#131637',shadow:'#3013a0',dx:24,dy:38,
+    bandColor:'#43eaff',bandWidth:17,dots:true,dotMode:'Bottom heavy',dotColor:'#0953dc',spacing:9,dotSize:5,
+    burstColor:'#ff6a12',border:'#19132e',coreColor:'#ffe733',burstDotColor:'#ff9d14',burstSeed:245,
+    spikes:14,jag:72,badgeSize:107,turn:5,motion:'Voltage',flairColor:'#fff132',motionSize:102
+  });
+  make('Bubble POP!','Bubblegum','POP!','#a6f6ed',{
+    ...pop,font:'Titan One',width:97,warp:'Bulge',bend:28,slant:5,tilt:-6,tracking:5,seed:63,jitter:19,boost:114,
+    surface:'Candy',top:'#ff9ce3',mid:'#ff42ab',bottom:'#eb0072',ink:'#3b104b',dx:-20,dy:31,shadow:'#7f1bc2',
+    bandColor:'#ff95ec',bandWidth:24,edgeSize:10,edgeTint:'#fff2fa',burst:'Cloud',burstWidth:85,
+    burstColor:'#33dbcf',coreColor:'#b9fff4',border:'#331540',burstDotColor:'#38dfca',burstDotSize:6,
+    spikes:11,jag:44,turn:7,badgeSize:96,burstSeed:69,motion:'Bubbles',flairColor:'#ff80dc'
+  });
+  make('Solar BLAM!','Solar Flare','BLAM!','#ffb18e',{
+    ...pop,font:'Bowlby One SC',width:82,warp:'Arch',bend:45,slant:7,tilt:-5,jitter:7,tracking:14,seed:419,
+    top:'#ffffa6',mid:'#ffcd18',bottom:'#ff7300',ink:'#301329',shadow:'#990b27',dx:17,dy:39,
+    bandColor:'#ff8127',bandWidth:22,wall:'Twin stripes',edgeTint:'#fffddd',surface:'Sunburst',burstWidth:81,burstSeed:172,
+    burstColor:'#cf1539',coreColor:'#ff5e19',burstDotColor:'#f42a19',border:'#301329',spikes:15,
+    jag:89,turn:-4,badgeSize:113,motion:'Embers',flairColor:'#ffd123',motionSize:96
+  });
+  make('Orbit ZOOM!','Orbit','ZOOM!','#bdd1ff',{
+    ...pop,font:'Lilita One',width:102,warp:'Rising wedge',bend:39,slant:22,tilt:-12,tracking:5,jitter:4,seed:99,
+    top:'#f7ff9a',mid:'#5affac',bottom:'#00bbaa',ink:'#141842',shadow:'#2823a8',dx:-37,dy:22,
+    bandColor:'#fc6bcc',bandWidth:21,edgeTint:'#f5ffe7',surface:'Candy',burst:'Orbit',burstWidth:87,
+    burstColor:'#7537ed',coreColor:'#3b21a8',burstDotColor:'#8556f6',border:'#171431',spikes:10,
+    badgeSize:107,turn:6,motion:'Comets',flairColor:'#ffdd39',motionSize:100
+  });
+  make('Chrome CRASH!','Chrome','CRASH!','#f1b6ed',{
+    ...pop,font:'Luckiest Guy',width:88,warp:'Bulge',bend:16,slant:9,tilt:-7,jitter:17,tracking:6,seed:524,
+    top:'#5ea3ff',mid:'#5544b8',bottom:'#d9fcff',ink:'#191333',shadow:'#352078',dx:24,dy:35,
+    bandColor:'#e07aff',wall:'Polished',bandWidth:30,edgeSize:8,edgeTint:'#ffffff',surface:'Mirror',burstWidth:84,
+    burstColor:'#8c32da',coreColor:'#ff3c97',border:'#201238',burstDotColor:'#da1287',burstSeed:707,
+    jag:73,spikes:14,turn:5,badgeSize:113,motion:'Diamonds',flairColor:'#8aeaff'
+  });
+  const collections={
+    All:styles, Original:styles.slice(0,originalCount), New:styles.slice(originalCount,depthStart),
+    '3D':[...styles.slice(depthStart),styles[originalCount]]
+  };
   window.Recipes={
-    base, styles, teams, classic, originalCount, actionDefaults,
-    words:'BANG!! BOOOOM KABOOM! KRAKOOM BADOOM THOOMP! BAM! BLAM! POW! BONK! SMACK! WHAM! KRUNCH! FWOOSH ZZZAP! KRSSH! THWIP! KRAAK! CRACK! PING! PANG THUD ZING TING POK TAK BOOM BOOM! ZAP!'.split(' '),
+    base, styles, teams, classic, originalCount, actionDefaults, collections,
+    words:'BANG!! BOOOOM KABOOM! KRAKOOM BADOOM THOOMP! BAM! BLAM! POW! BONK! SMACK! WHAM! KRUNCH! FWOOSH ZZZAP! KRSSH! THWIP! KRAAK! CRACK! PING! PANG THUD ZING TING POK TAK BOOM BOOM! ZAP! POP! ZOOM! CRASH!'.split(' '),
     pack(team){
       if(team==='Collection')return styles.slice(0,originalCount).map(s=>({...s.value}));
-      if(team==='New')return Array.from({length:16},(_,i)=>styles[i+originalCount]?{...styles[i+originalCount].value}:null);
+      if(team==='New'||team==='3D'){
+        const group=collections[team];
+        return Array.from({length:16},(_,i)=>group[i]?{...group[i].value}:null);
+      }
       const example=styles.find(s=>s.label===team).value;
       return 'KABOOM KRAKOOM BADOOM WHAM FWOOSH THOOM WHUMP BOOM BLAM BAM POW KRAK KRUNCH SMASH ZAP ZAK'.split(' ').map((word,i)=>({
         ...example,word,seed:55+i,tilt:[-9,-6,9,-7][i%4],warp:['Rising wedge','Arch','Wave','None'][i%4],jitter:6,

@@ -59,8 +59,8 @@
     ['fill','Fill & surface',[
       choice('fill','Fill',['Solid','Gradient 2','Gradient 3','Split']),color('top','Top'),color('mid','Middle'),color('bottom','Bottom'),
       range('split','Split height',5,95,'%'),range('wave','Split wave',0,50),toggle('gloss','Gloss highlight'),
-      choice('surface','Surface',['None','Lightning','Ice','Wood','Stone','Gold']),
-      choice('finish','Edge finish',['None','Edge light','Inlaid ink']),color('edgeTint','Edge colour'),range('edgeSize','Edge size',1,22)
+      choice('surface','Surface',['None','Lightning','Ice','Wood','Stone','Gold','Candy','Sunburst','Mirror']),
+      choice('finish','Edge finish',['None','Edge light','Inlaid ink','Sculpted']),color('edgeTint','Edge colour'),range('edgeSize','Edge size',1,22)
     ]],
     ['dots','Halftone',[
       toggle('dots','Ben-Day dots'),choice('dotMode','Density',['Uniform','Bottom heavy','Top heavy']),color('dotColor','Dot colour'),
@@ -71,11 +71,12 @@
       color('rimColor','Rim colour'),range('rimWidth','Rim width',1,20)
     ]],
     ['depth','Shadow & 3D',[
-      choice('depth','Mode',['None','Swept block','Hard drop','Team copy','Cut bevel','Offset ink']),color('shadow','Colour'),
+      choice('depth','Mode',['None','Swept block','Hard drop','Team copy','Cut bevel','Offset ink','Layered 3D']),color('shadow','Colour'),
+      choice('wall','Side finish',['Stripe','Twin stripes','Polished']),color('bandColor','Side colour'),range('bandWidth','Stripe width',0,50,'%'),
       range('dx','Depth X',-65,65),range('dy','Depth Y',-65,65),range('direction','Direction',-180,180,'°')
     ]],
     ['burst','Backing',[
-      choice('burst','Shape',['None','Fire','Classic flash','Spiky badge','Ink flash']),color('burstColor','Fill'),color('border','Border'),
+      choice('burst','Shape',['None','Fire','Classic flash','Spiky badge','Ink flash','Cloud','Orbit']),color('burstColor','Fill'),color('border','Border'),
       range('burstWidth','Width',40,140,'%'),toggle('burstCore','Inner flash'),color('coreColor','Core colour'),
       toggle('burstDots','Burst halftone'),color('burstDotColor','Dot colour'),
       range('burstDotSize','Diameter',1,18),range('burstSpacing','Spacing',4,28),
@@ -83,22 +84,27 @@
       range('turn','Rotation',-180,180,'°'),seedInput('burstSeed','Burst seed')
     ]],
     ['star','Comic flair',[
-      choice('motion','Accents',['None','Twinkles','Star trails','Smoke trails','Speed bars','Underlines','Kick lines','Star & smoke']),
+      choice('motion','Accents',['None','Twinkles','Star trails','Smoke trails','Speed bars','Underlines','Kick lines','Star & smoke','Voltage','Bubbles','Embers','Comets','Diamonds']),
       toggle('bolts','Lightning bolts'),range('motionSize','Accent size',45,160,'%'),color('flairColor','Accent'),
       ...Object.entries({stars:'Flying stars',rays:'Speed lines',puffs:'Smoke puffs',shards:'Angular shards',halo:'Halftone halo'}).flatMap(([key,title])=>
         [toggle(key,title),range(key+'Count','Density',1,16),seedInput(key+'Seed')])
     ]]
   ];
   function shown(k){
+    const patterned=['Ink flash','Cloud','Orbit'].includes(cfg.burst);
+    if(['wall','bandColor','bandWidth'].includes(k))return cfg.depth==='Layered 3D';
+    if(k==='edgeTint'&&['Candy','Sunburst'].includes(cfg.surface))return true;
     if(['edgeSize','edgeTint'].includes(k))return cfg.finish!=='None';
-    if(['burstWidth','burstCore','burstDots'].includes(k))return cfg.burst==='Ink flash';
-    if(['burstDotColor','burstDotSize','burstSpacing'].includes(k))return cfg.burst==='Ink flash'&&cfg.burstDots;
-    if(k==='coreColor')return cfg.burst==='Ink flash'&&cfg.burstCore;
+    if(['burstWidth','burstCore','burstDots'].includes(k))return patterned;
+    if(['burstDotColor','burstDotSize','burstSpacing'].includes(k))return patterned&&cfg.burstDots;
+    if(k==='coreColor')return (patterned&&cfg.burstCore)||cfg.motion==='Embers';
+    if(cfg.burst==='Orbit'&&['spikes','jag','burstSeed'].includes(k))return false;
     if(k==='motionSize')return cfg.motion!=='None'||cfg.bolts;
+    if(k==='shadow'&&cfg.motion==='Bubbles')return true;
     if(k==='shadow'&&cfg.depth==='Offset ink')return false;
     if(k==='bend')return cfg.warp!=='None';
-    if(k==='mid')return cfg.fill==='Gradient 3'||cfg.surface==='Gold'||cfg.depth==='Cut bevel';
-    if(k==='bottom')return cfg.fill!=='Solid'||cfg.surface==='Gold';
+    if(k==='mid')return cfg.fill==='Gradient 3'||['Gold','Mirror'].includes(cfg.surface)||cfg.depth==='Cut bevel'||cfg.motion==='Diamonds';
+    if(k==='bottom')return cfg.fill!=='Solid'||['Gold','Mirror','Sunburst'].includes(cfg.surface);
     if(['wave','split'].includes(k))return cfg.fill==='Split';
     if(['dotMode','dotColor','dotSize','spacing','angle'].includes(k))return cfg.dots;
     if(['rimColor','rimWidth'].includes(k))return cfg.rim!=='None';
@@ -221,7 +227,7 @@
       dots:b.dots,dotColor:b.dotColor,burst:b.burst,burstColor:b.burstColor,burstSeed:seed(),
       stars:b.stars,rays:b.rays,halo:b.halo,puffs:b.puffs,shards:b.shards,
       burstDots:b.burstDots,burstCore:b.burstCore,coreColor:b.coreColor,burstDotColor:b.burstDotColor,
-      burstWidth:b.burstWidth,bolts:b.bolts,motion:b.motion,motionSize:b.motionSize});
+      burstWidth:b.burstWidth,bolts:b.bolts,motion:b.motion,motionSize:b.motionSize,flairColor:b.flairColor});
   };
   function thumbnail(el,recipe){
     Art.vector(recipe).then(v=>{el.src=Art.data(v.svg)}).catch(e=>{el.alt=e.message});
@@ -235,10 +241,11 @@
   }
   // Keep the DOM order stable for old recipes and slot mappings.
   for(const tab of $('collectionFilter').children)tab.onclick=()=>{
-    const choice=tab.dataset.filter;
+    const list=Recipes.collections[tab.dataset.filter];
     for(const btn of $('collectionFilter').children)btn.setAttribute('aria-pressed',String(tab===btn));
     [...$('presets').children].forEach((btn,i)=>{
-      btn.hidden=choice!=='All'&&(choice==='New')!==(i>=Recipes.originalCount);
+      btn.hidden=!list.includes(styles[i]);
+      btn.style.order=list.indexOf(styles[i]);
     });
     $('presets').scrollLeft=0;
     $('presets').parentElement.scrollTop=0;
@@ -334,7 +341,7 @@
   $('revert').onclick=()=>{slots=history.pop();drawAtlas()};
   $('leftSlot').onclick=()=>swap(selected,selected-1);
   $('rightSlot').onclick=()=>swap(selected,selected+1);
-  $('fillPack').onclick=()=>{const t=$('batch').value;edit(Recipes.pack(t),0);$('packName').value=t==='New'?'ActionComics':t};
+  $('fillPack').onclick=()=>{const t=$('batch').value;edit(Recipes.pack(t),0);$('packName').value=({New:'ActionComics','3D':'Comic3D'})[t]||t};
   $('add').onclick=async()=>{
     try{
       const item={...cfg};await Art.vector(item);
@@ -401,9 +408,11 @@
     }catch(error){if(id===serial)$('checkStatus').textContent=error.message}
   }
   $('bake').onclick=()=>bake(true);$('export').onclick=$('pngSize').onchange=()=>bake(false);
-  if(location.hash==='#new'){
-    $('collectionFilter').querySelector('[data-filter="New"]').click();
-    cfg={...styles[Recipes.originalCount].value};
+  const initial=({'#new':'New','#3d':'3D'})[location.hash.toLowerCase()];
+  if(initial){
+    $('collectionFilter').querySelector('[data-filter="'+initial+'"]').click();
+    cfg={...Recipes.collections[initial][0].value};
+    $('batch').value=initial;
   }
   syncAll();drawAtlas();
   InkFonts.ready.then(()=>document.documentElement.dataset.loaded='yes').catch(error=>toast(error.message));

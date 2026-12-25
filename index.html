@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#191920">
-  <meta name="description" content="Create comic sound effects with 24 editable lettering styles. Preview the pop and export transparent PNGs, vector SVGs and 4 × 4 sprite atlases.">
+  <meta name="description" content="Create comic sound effects with 29 editable lettering styles, including six 3D looks. Preview the pop and export transparent PNGs, vector SVGs and 4 × 4 sprite atlases.">
 
   <title>Shamble Frontlines · Comic Word Studio</title>
-  <link rel="stylesheet" href="studio.css?v=24">
+  <link rel="stylesheet" href="studio.css?v=29">
   <link rel="icon" href="badge.svg">
 </head>
 <body>
@@ -27,8 +27,9 @@
   <section class="library">
     <div class="sidehead"><h2>Presets</h2><button id="dice" class="outline" data-icon="dice" title="Remix colours, lettering and backing">Randomize</button></div>
     <div id="collectionFilter" role="group" aria-label="Filter presets">
-      <button data-filter="All" aria-pressed="true">All <span>24</span></button>
-      <button data-filter="New" aria-pressed="false" title="Action Comics">New <span>8</span></button>
+      <button data-filter="All" aria-pressed="true">All <span>29</span></button>
+      <button data-filter="3D" aria-pressed="false" title="Five new 3D styles and Ruby BOOM">3D <span>6</span></button>
+      <button data-filter="New" aria-pressed="false" title="Action Comics">Action <span>8</span></button>
       <button data-filter="Original" aria-pressed="false">Original <span>16</span></button>
     </div>
     <div class="scroll"><div id="presets"></div>
@@ -88,7 +89,7 @@
       <div class="row"><button id="leftSlot" data-icon="left">Move left</button><button id="rightSlot" data-icon="right">Move right</button></div>
       <hr>
       <label for="batch">Replace atlas with a pack</label>
-      <div class="row"><select id="batch"><option value="Collection">Original · 16</option><option value="New">New · 8</option><option>Soviets</option><option>Allies</option><option>Empire</option></select><button id="fillPack" class="dark">Fill pack</button></div>
+      <div class="row"><select id="batch"><option value="Collection">Original · 16</option><option value="3D">3D · 6</option><option value="New">Action · 8</option><option>Soviets</option><option>Allies</option><option>Empire</option></select><button id="fillPack" class="dark">Fill pack</button></div>
       <div class="row"><button id="clearAll">Clear atlas</button><button id="revert">Undo atlas edit</button></div>
       <hr>
       <label for="packName">Pack name</label>
@@ -119,7 +120,7 @@
 </dialog>
 <div id="toast" role="status" hidden></div>
 <script src="js/fonts.js"></script>
-<script src="js/presets.js?v=24"></script><script src="js/art.js?v=24"></script><script src="js/export.js"></script>
-<script src="js/street.js"></script><script src="js/stage.js?v=24"></script><script src="js/app.js?v=24"></script>
+<script src="js/presets.js?v=29"></script><script src="js/art.js?v=29"></script><script src="js/export.js"></script>
+<script src="js/street.js"></script><script src="js/stage.js?v=29"></script><script src="js/app.js?v=29"></script>
 </body>
 </html>
