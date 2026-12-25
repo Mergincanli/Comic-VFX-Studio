@@ -1,7 +1,14 @@
 // Every look is a complete, editable recipe. All geometry uses a 200-unit cap height.
 (() => {
   const black='#0b0b0b', warm='#2c1e16';
+  // Defaults are neutral for pre-collection JSON files and for the original 16 recipes.
+  const actionDefaults={
+    finish:'None',edgeTint:'#fff5dc',edgeSize:7,burstWidth:96,burstDots:false,burstDotColor:'#07545c',
+    burstDotSize:6,burstSpacing:13,burstCore:false,coreColor:'#ffcd22',bolts:false,
+    motion:'None',motionSize:100
+  };
   const base={
+    ...actionDefaults,
     word:'BANG!!', sub:'', font:'Bangers', warp:'None', bend:45, tilt:-8, slant:0, width:100, tracking:0, jitter:8, seed:37, boost:106,
     fill:'Gradient 3', top:'#ffde43', mid:'#ff9821', bottom:'#ff3514', split:50, wave:0,
     dots:false, dotMode:'Bottom heavy', dotSize:6, spacing:8, angle:18, dotColor:'#ef3012', gloss:false, surface:'None',
@@ -74,11 +81,60 @@
     surface:'Gold',ink:warm,shadow:warm,top:'#d58b13',mid:'#fffce6',bottom:'#ffdf52',rim:'Inside',
     rimWidth:5,rimColor:'#fff5ab',stroke:8,dx:4,dy:9,tilt:-12,gloss:true
   });
+  const originalCount=styles.length;
+  const paper='#fff9eb', carbon='#181422';
+  const line={font:'Lilita One',ink:carbon,stroke:7,depth:'None',shadow:carbon,tilt:-12,slant:9,
+    jitter:9,tracking:6,fill:'Gradient 2',top:'#ffdb47',bottom:'#ffb634',finish:'Edge light',
+    edgeSize:6,edgeTint:'#fffbe5',border:carbon,burstWidth:81,flairColor:'#ffd035'};
+  make('Ruby BOOM','Ruby 3D','BOOM','#e9dfdb',{
+    font:'Bangers',width:116,tracking:4,warp:'Rising wedge',bend:16,jitter:5,seed:453,slant:6,tilt:-9,
+    fill:'Gradient 3',top:'#ffc6c6',mid:'#ff383c',bottom:'#f31025',stroke:4.5,ink:'#311824',
+    dots:true,dotMode:'Top heavy',dotSize:3.5,spacing:7,angle:38,dotColor:'#ed1b35',
+    finish:'Edge light',edgeTint:'#fff8eb',edgeSize:8,depth:'Cut bevel',dx:24,dy:32,shadow:'#b41228',
+    burst:'Ink flash',spikes:13,jag:54,turn:5,burstWidth:69,badgeSize:107,burstColor:'#e71d29',border:carbon,
+    burstCore:true,coreColor:'#ffcc1e',burstDots:true,burstDotColor:'#fc8d1c',burstDotSize:5,burstSpacing:12,
+    bolts:true,flairColor:'#ffda2e',motion:'Twinkles',motionSize:110
+  });
+  make('Comet WHAM!','Comet','WHAM!',paper,{
+    ...line,tilt:-15,warp:'Arch',bend:13,width:94,burst:'Ink flash',spikes:13,burstSeed:12,turn:14,
+    jag:31,burstWidth:77,badgeSize:103,motion:'Star trails',seed:219
+  });
+  make('Cherry BOOM!','Cherry Pop','BOOM!',paper,{
+    ...line,top:'#ff603f',bottom:'#e62d2b',tilt:-14,slant:9,stroke:6,tracking:5,
+    depth:'Swept block',dx:-16,dy:15,burst:'Ink flash',burstSeed:98,turn:9,spikes:10,
+    burstWidth:76,jag:52,badgeSize:99,motion:'Smoke trails',edgeSize:5
+  });
+  make('Express BOOM!','Express','BOOM!','#fff2c9',{
+    ...line,tilt:-5,width:102,slant:11,seed:130,jitter:6,stroke:7.5,tracking:3,
+    depth:'Swept block',dx:10,dy:14,motion:'Speed bars',motionSize:95
+  });
+  make('Skyline ZAP!','Skyline','ZAP!','#dff2fd',{
+    ...line,font:'Bangers',width:123,tracking:9,slant:-6,top:'#65ceff',bottom:'#2d89df',
+    tilt:-13,seed:250,jitter:12,stroke:6,motion:'Underlines',edgeSize:7,boost:111
+  });
+  make('Echo POW!','Echo','POW!',paper,{
+    ...line,font:'Luckiest Guy',top:'#ffe366',bottom:'#ffbf31',tilt:-11,jitter:15,slant:5,seed:709,
+    finish:'Inlaid ink',edgeTint:'#251929',edgeSize:11,motion:'Kick lines',tracking:10,stroke:5.5
+  });
+  make('Overprint POW!','Overprint','POW!','#fff0e5',{
+    ...line,font:'Luckiest Guy',tilt:-7,slant:7,seed:161,jitter:15,stroke:6,tracking:8,finish:'None',
+    depth:'Offset ink',dx:12,dy:13,top:'#ff674f',bottom:'#e42825',
+    burst:'Ink flash',burstWidth:77,burstSeed:444,spikes:12,turn:8,jag:48,motion:'Star & smoke',motionSize:90
+  });
+  make('Teal WHAM','Teal Flash','WHAM','#f3e7d0',{
+    font:'Luckiest Guy',width:98,tilt:-4,slant:7,warp:'Bulge',bend:16,jitter:16,seed:235,tracking:5,
+    ink:'#15131f',stroke:10,fill:'Gradient 2',top:'#fff55a',bottom:'#ffbd11',finish:'Edge light',
+    edgeTint:'#fff8a0',edgeSize:4,depth:'Swept block',dx:8,dy:19,shadow:'#15131f',
+    burst:'Ink flash',burstColor:'#28dfc1',spikes:16,burstWidth:99,burstSeed:312,border:'#15131f',
+    burstDots:true,burstDotColor:'#057671',burstDotSize:7,burstSpacing:14,jag:73,turn:6,
+    badgeSize:113,motion:'Twinkles',flairColor:'#ffcf23',motionSize:94
+  });
   window.Recipes={
-    base, styles, teams, classic,
-    words:'BANG!! BOOOOM KABOOM! KRAKOOM BADOOM THOOMP! BAM! BLAM! POW! BONK! SMACK! WHAM! KRUNCH! FWOOSH ZZZAP! KRSSH! THWIP! KRAAK! CRACK! PING! PANG THUD ZING TING POK TAK'.split(' '),
+    base, styles, teams, classic, originalCount, actionDefaults,
+    words:'BANG!! BOOOOM KABOOM! KRAKOOM BADOOM THOOMP! BAM! BLAM! POW! BONK! SMACK! WHAM! KRUNCH! FWOOSH ZZZAP! KRSSH! THWIP! KRAAK! CRACK! PING! PANG THUD ZING TING POK TAK BOOM BOOM! ZAP!'.split(' '),
     pack(team){
-      if(team==='Collection')return styles.map(s=>({...s.value}));
+      if(team==='Collection')return styles.slice(0,originalCount).map(s=>({...s.value}));
+      if(team==='New')return Array.from({length:16},(_,i)=>styles[i+originalCount]?{...styles[i+originalCount].value}:null);
       const example=styles.find(s=>s.label===team).value;
       return 'KABOOM KRAKOOM BADOOM WHAM FWOOSH THOOM WHUMP BOOM BLAM BAM POW KRAK KRUNCH SMASH ZAP ZAK'.split(' ').map((word,i)=>({
         ...example,word,seed:55+i,tilt:[-9,-6,9,-7][i%4],warp:['Rising wedge','Arch','Wave','None'][i%4],jitter:6,

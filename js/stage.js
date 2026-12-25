@@ -16,17 +16,31 @@
   const street=()=>bg==='Sun'||bg==='Shade';
   // This paper print is stage dressing, never part of a word texture.
   const poster=Art.canvas(1920,1080);
-  function print(){
-    const p=poster.getContext('2d');
+  const paper={};
+  function popPaper(recipe){
+    if(!Recipes.styles.slice(Recipes.originalCount).some(s=>s.preset===recipe.preset))return poster;
+    const type=recipe.preset==='Ruby BOOM'?'ruby':'ivory';
+    if(!paper[type]){
+      paper[type]=Art.canvas(1920,1080);
+      print(paper[type],type);
+    }
+    return paper[type];
+  }
+  function print(sheet=poster,type='classic'){
+    const p=sheet.getContext('2d'), ruby=type==='ruby', classic=type==='classic';
     p.translate(960,540);
     const grad=p.createRadialGradient(0,0,20,0,0,1120);
-    grad.addColorStop(0,'#ff9342');grad.addColorStop(.55,'#fc4524');grad.addColorStop(1,'#c71f23');
+    const colors=classic?['#ff9342','#fc4524','#c71f23']:ruby?['#fffcf2','#f6ebdf','#a29eac']:['#fffefa','#fff7e2','#f2d5a5'];
+    grad.addColorStop(0,colors[0]);grad.addColorStop(.55,colors[1]);grad.addColorStop(1,colors[2]);
     p.fillStyle=grad;p.fillRect(-960,-540,1920,1080);
     let seed=3542;
     const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-    for(let i=0;i<38;i++){
-      p.save();p.rotate(i*2*Math.PI/38);
-      for(const [w,c,d] of [[60+48*r(),'#86173945',42],[4+r()*23,'#ffd6784a',290+r()*430]]){
+    const count=classic?38:29;
+    for(let i=0;i<count;i++){
+      p.save();p.rotate(i*2*Math.PI/count);
+      const rays=classic?[[60+48*r(),'#86173945',42],[4+r()*23,'#ffd6784a',290+r()*430]]:
+        [[37+58*r(),ruby?'#cd2833cb':'#dea46235',110+r()*190],[4+12*r(),ruby?'#6825339a':'#cd87293b',380+r()*390]];
+      for(const [w,c,d] of rays){
         p.beginPath(); p.moveTo(d,0);p.lineTo(1150,-w);p.lineTo(1150,w);p.fillStyle=c;p.fill();
         p.rotate(.085);
       }p.restore();
@@ -36,7 +50,8 @@
       const offset=Math.hypot(x*.84,y);
       const size=Math.max(0,1-Math.abs(offset-424)/232)*6+Math.max(0,(offset-685)/260)*5;
       if(size<.7)continue;
-      p.beginPath();p.arc(x,y,size,0,Math.PI*2);p.fillStyle=offset>675?'#80112c52':'#9f08274f';p.fill();
+      p.beginPath();p.arc(x,y,size,0,Math.PI*2);
+      p.fillStyle=classic?(offset>675?'#80112c52':'#9f08274f'):(ruby?'#30192e2b':'#9a552421');p.fill();
     }
     const px=p.getImageData(0,0,1920,1080);
     for(let i=0;i<px.data.length;i+=4){const noise=r()*12-6;for(let j=0;j<3;j++)px.data[i+j]+=noise}
@@ -56,7 +71,7 @@
       g.drawImage(streetView(bg==='Shade'),0,0);
     }else if(bg==='Pop'){
       const k=Math.max(w/1920,h/1080);
-      g.drawImage(poster,w/2-960*k,h/2-540*k,1920*k,1080*k);
+      g.drawImage(asset?.paper||poster,w/2-960*k,h/2-540*k,1920*k,1080*k);
     }
     if(!asset)return;
     const aspect=asset.aspect;
@@ -120,9 +135,11 @@
         img=Pack.clip(raw);
       }
       if(id!==stamp)return;
-      asset={img,aspect,inkFraction};$('problem').hidden=true;
+      asset={img,aspect,inkFraction,paper:popPaper(c)};$('problem').hidden=true;
       const factor=$('tier').value*1.05520958/(box[2]*inkFraction),issues=[];
       if(c.dots&&Math.min(c.spacing,c.dotSize*(c.dotMode==='Uniform'?1:.24))*factor<1.5)issues.push('fine dots');
+      if(c.burst==='Ink flash'&&c.burstDots&&Math.min(c.burstDotSize,c.burstSpacing*.96)*c.badgeSize/100*factor<1.5)issues.push('burst dots');
+      if(c.motion!=='None'&&4*c.motionSize/100*factor<1.5)issues.push('accents');
       if(c.stroke*factor<1.5)issues.push('ink');
       if(c.rim!=='None'&&c.rimWidth*factor<1.5)issues.push('rim');
       const safe=$('safe').checked;
